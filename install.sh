@@ -18,7 +18,7 @@ else
     echo "  SSH submodule init failed, retrying shared skills over HTTPS..."
     (
         cd "$DOTFILES_DIR" && \
-        git -c submodule.skills.url="https://github.com/nileshteji/skills.git" \
+        git -c submodule.skills.url="https://github.com/nileshteji/nstack.git" \
             submodule update --init --recursive
     )
     echo "✓ Submodules initialized"

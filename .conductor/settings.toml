@@ -5,7 +5,7 @@
 # Do NOT run `./install.sh` or `make install` here — they symlink configs
 # from the worktree into $HOME, which would repoint live machine configs
 # at a temporary workspace.
-setup = "git submodule update --init --recursive || git -c submodule.skills.url=https://github.com/nileshteji/skills.git submodule update --init --recursive"
+setup = "git submodule update --init --recursive || git -c submodule.skills.url=https://github.com/nileshteji/nstack.git submodule update --init --recursive"
 
 # Non-destructive smoke checks: syntax-check the installers and zsh config,
 # then `make check` (read-only tool version report).
