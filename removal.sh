@@ -253,28 +253,6 @@ remove_forge() {
     remove_managed_path "$HOME/forge/skills" "Forge skills"
 }
 
-remove_gstack() {
-    local skill_dir
-
-    for skill_dir in "$HOME/.claude/skills"/gstack*; do
-        if [[ -e "$skill_dir" || -L "$skill_dir" ]]; then
-            remove_managed_path "$skill_dir" "Claude Code gstack skill"
-        fi
-    done
-
-    for skill_dir in "$HOME/.codex/skills"/gstack*; do
-        if [[ -e "$skill_dir" || -L "$skill_dir" ]]; then
-            remove_managed_path "$skill_dir" "Codex gstack skill"
-        fi
-    done
-
-    for skill_dir in "$HOME/.agents/skills"/gstack*; do
-        if [[ -e "$skill_dir" || -L "$skill_dir" ]]; then
-            remove_managed_path "$skill_dir" "Shared gstack skill"
-        fi
-    done
-}
-
 remove_ssh() {
     remove_symlink "$HOME/.ssh/config" "SSH config"
 
@@ -306,7 +284,6 @@ MODULE_NAMES=(
     "Copilot"
     "SSH & Security"
     "Forge"
-    "Gstack"
 )
 
 MODULE_DESCRIPTIONS=(
@@ -327,7 +304,6 @@ MODULE_DESCRIPTIONS=(
     "Copilot shared skills"
     "SSH config, 1Password socket"
     "Forge CLI + shared skills, zsh integration"
-    "Optional gstack install via ~/.agents/skills, linked to Claude Code and Codex"
 )
 
 # --- Run a module by index (0-based) ---
@@ -354,7 +330,6 @@ run_module() {
         14) remove_copilot_skills ;;
         15) remove_ssh ;;
         16) remove_forge ;;
-        17) remove_gstack ;;
     esac
 }
 

@@ -40,5 +40,5 @@ help:
 	@echo "Dotfiles targets:"
 	@echo "  make             Install the standard setup (./install.sh --default)"
 	@echo "  make interactive Open the module picker (./install.sh)"
-	@echo "  make install-all Install every module, including optional gstack"
+	@echo "  make install-all Install every module"
 	@echo "  make check       Print installed tool versions"

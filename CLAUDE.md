@@ -49,11 +49,3 @@ Plugins managed by Lazy.nvim. Key modules in `nvim/lua/nilesh/`:
 - `set.lua`: Editor options
 
 To add LSP servers: update `ensure_installed` in `lazy.lua` and call `vim.lsp.enable()`.
-
-## gstack
-
-Use the `/browse` skill from gstack for all web browsing. Never use `mcp__Claude_in_Chrome__*` tools.
-
-Available skills: `/plan-ceo-review`, `/plan-eng-review`, `/review`, `/ship`, `/browse`, `/retro`
-
-If gstack skills aren't working, run `cd .claude/skills/gstack && ./setup` to build the binary and register skills.

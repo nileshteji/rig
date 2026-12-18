@@ -2,14 +2,14 @@
 
 # Dotfiles installation script - interactive module installer
 # Usage: ./install.sh           (interactive menu)
-#        ./install.sh --default (install standard setup, excludes optional gstack)
+#        ./install.sh --default (install standard setup)
 #        ./install.sh --all     (install everything, non-interactive)
 
 set -e
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# --- Initialize git submodules (skills repo + gstack) ---
+# --- Initialize git submodules (skills repo) ---
 
 echo "Initializing submodules..."
 if (cd "$DOTFILES_DIR" && git submodule update --init --recursive); then
@@ -24,7 +24,6 @@ else
     echo "✓ Submodules initialized"
 fi
 
-GSTACK_SRC="$DOTFILES_DIR/skills/gstack"
 SKILLS_SRC="$DOTFILES_DIR/skills"
 
 # --- Utility functions ---
@@ -206,22 +205,6 @@ link_skills_from_dir() {
             local file_name
             file_name="$(basename "$skill_file")"
             ensure_symlink "$skill_file" "$target_dir/$file_name" "$label asset: $file_name"
-        fi
-    done
-}
-
-link_gstack_host_skills() {
-    local source_dir="$1"
-    local target_dir="$2"
-    local label="$3"
-
-    mkdir -p "$target_dir"
-
-    for skill_dir in "$source_dir"/gstack*/; do
-        if [[ -d "$skill_dir" ]]; then
-            local skill_name
-            skill_name="$(basename "$skill_dir")"
-            ensure_symlink "$skill_dir" "$target_dir/$skill_name" "$label skill: $skill_name"
         fi
     done
 }
@@ -416,11 +399,6 @@ config_codex() {
     link_all_skills "$HOME/.codex/skills" "Codex"
     link_skills_from_dir "$HOME/.agents/skills" "$HOME/.codex/skills" "Codex"
 
-    if [[ -d "$HOME/.agents/skills/gstack" ]]; then
-        ensure_symlink "$HOME/.agents/skills/gstack" "$HOME/.codex/skills/gstack" "Codex skill: gstack"
-        link_gstack_host_skills "$HOME/.agents/skills" "$HOME/.codex/skills" "Codex"
-    fi
-
     # Link codex-specific .system skills
     ensure_symlink "$DOTFILES_DIR/codex/.system" "$HOME/.codex/skills/.system" "Codex .system skills"
 
@@ -602,7 +580,7 @@ config_pi() {
             skill_name="$(basename "$skill_dir")"
 
             case "$skill_name" in
-                gstack|remotion-best-practices)
+                remotion-best-practices)
                     echo "✓ Pi skill already provided elsewhere, skipping duplicate: $skill_name"
                     continue
                     ;;
@@ -780,40 +758,6 @@ config_copilot_skills() {
     link_all_skills "$HOME/.copilot/skills" "Copilot"
 }
 
-install_gstack() {
-    if [[ ! -d "$GSTACK_SRC" ]]; then
-        echo "✗ gstack source not found at $GSTACK_SRC"
-        return 1
-    fi
-
-    install_bun
-}
-
-config_gstack() {
-    if [[ ! -d "$GSTACK_SRC" ]]; then
-        echo "✗ gstack source not found at $GSTACK_SRC"
-        return 1
-    fi
-
-    echo "Setting up gstack in ~/.agents/skills..."
-    mkdir -p "$HOME/.agents/skills" "$HOME/.claude/skills" "$HOME/.codex/skills"
-
-    ensure_symlink "$GSTACK_SRC" "$HOME/.agents/skills/gstack" "gstack source-of-truth skill"
-    ensure_symlink "$HOME/.agents/skills/gstack" "$HOME/.claude/skills/gstack" "Claude Code skill: gstack"
-    ensure_symlink "$HOME/.agents/skills/gstack" "$HOME/.codex/skills/gstack" "Codex skill: gstack"
-
-    echo "Running gstack setup for Claude Code..."
-    (cd "$HOME/.claude/skills/gstack" && ./setup)
-
-    echo "Running gstack setup for Codex-compatible hosts..."
-    (cd "$HOME/.agents/skills/gstack" && ./setup --host codex)
-
-    link_gstack_host_skills "$HOME/.agents/skills" "$HOME/.claude/skills" "Claude Code"
-    link_gstack_host_skills "$HOME/.agents/skills" "$HOME/.codex/skills" "Codex"
-
-    echo "✓ gstack installed with ~/.agents/skills as the source and Claude/Codex linked to it"
-}
-
 config_ssh() {
     echo "Setting up ssh config..."
     mkdir -p ~/.ssh
@@ -947,7 +891,6 @@ MODULE_NAMES=(
     "Copilot"
     "SSH & Security"
     "Forge"
-    "Gstack"
 )
 
 MODULE_DESCRIPTIONS=(
@@ -968,7 +911,6 @@ MODULE_DESCRIPTIONS=(
     "Copilot shared skills"
     "SSH config, 1Password socket"
     "Forge CLI + shared skills, zsh integration"
-    "Optional gstack install via ~/.agents/skills, linked to Claude Code and Codex"
 )
 
 # --- Run a module by index (0-based) ---
@@ -977,7 +919,7 @@ module_requires_env_keys() {
     local idx="$1"
 
     case "$idx" in
-        5|6|7|8|9|13|14|16|17) return 0 ;;
+        5|6|7|8|9|13|14|16) return 0 ;;
         *) return 1 ;;
     esac
 }
@@ -1004,14 +946,6 @@ run_module() {
         14) config_copilot_skills ;;
         15) config_ssh ;;
         16) install_forge; config_forge ;;
-        17)
-            if [[ -d "$GSTACK_SRC" ]]; then
-                install_gstack
-                config_gstack
-            else
-                echo "Skipping Gstack: optional source not found at $GSTACK_SRC"
-            fi
-            ;;
     esac
 }
 
@@ -1210,27 +1144,7 @@ interactive_menu() {
 
 # --- Main ---
 
-if [[ "$1" == "--default" ]]; then
-    echo "Setting up dotfiles from: $DOTFILES_DIR"
-    echo ""
-
-    install_homebrew
-    config_default_agent_skills
-
-    for i in $(seq 0 $((${#MODULE_NAMES[@]} - 2))); do
-        run_module "$i"
-    done
-
-    apply_env_keys
-
-    echo ""
-    echo "Next steps:"
-    echo "  1. Run 'exec fish'"
-    echo "  2. If credentials were not copied, run 'gcloud auth login'"
-    echo "  3. Then run 'gws auth setup' and 'gws auth login'"
-    echo ""
-    echo "✓ Standard dotfiles installed successfully!"
-elif [[ "$1" == "--all" ]]; then
+if [[ "$1" == "--default" || "$1" == "--all" ]]; then
     echo "Setting up dotfiles from: $DOTFILES_DIR"
     echo ""
 
@@ -1249,7 +1163,7 @@ elif [[ "$1" == "--all" ]]; then
     echo "  2. If credentials were not copied, run 'gcloud auth login'"
     echo "  3. Then run 'gws auth setup' and 'gws auth login'"
     echo ""
-    echo "✓ All dotfiles installed successfully!"
+    echo "✓ Standard dotfiles installed successfully!"
 else
     install_homebrew
     config_default_agent_skills

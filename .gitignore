@@ -5,7 +5,6 @@ gws/credentials.json
 *.credentials.json
 *.backup.*
 zsh/.zshrc.local
-.gstack/
 
 .claude/worktrees/
 fish/config.local.fish

@@ -29,13 +29,12 @@ make
 That installs the standard setup from this repo, including Fish as the default login shell with its config and the pure prompt, and the `JetBrainsMonoNerdFont` Ghostty font.
 
 Need the interactive module picker instead? Run `./install.sh`.
-Need the full install including optional gstack? Run `./install.sh --all`.
 
 <br>
 
 ## How It Works
 
-`make` runs `./install.sh --default`, which installs the standard setup, exposes `test-audit` globally from `~/.agents/skills`, and skips optional gstack.
+`make` runs `./install.sh --default`, which installs the standard setup and exposes `test-audit` globally from `~/.agents/skills`.
 
 If you want to customize modules, the installer gives you a **interactive menu** powered by [gum](https://github.com/charmbracelet/gum) — use arrow keys to navigate, spacebar to toggle, enter to confirm:
 
@@ -57,7 +56,6 @@ If you want to customize modules, the installer gives you a **interactive menu**
   [x] 15. Copilot            (Copilot shared skills)
   [x] 16. SSH & Security     (SSH config, 1Password socket)
   [x] 17. Forge              (Forge CLI + shared skills, zsh integration)
-  [ ] 18. Gstack             (Optional gstack install via ~/.agents/skills)
 ```
 
 > **No gum?** No problem. Falls back to a number-based menu where you type `1,3,5` or `1-4` to toggle.
@@ -93,7 +91,6 @@ If you want to customize modules, the installer gives you a **interactive menu**
 | **Codex** | Config, skills, agents |
 | **OpenCode** | Config + MCP servers |
 | **Claude** | Claude Code, Desktop, Cursor + agents |
-| **Gstack** | Optional [gstack](https://github.com/garrytan/gstack.git) skills for Claude Code and Forge |
 | **Pi** | Pi CLI + specialist skills |
 | **Google Cloud** | GWS CLI + gcloud |
 | **SSH** | 1Password agent socket |
@@ -266,7 +263,6 @@ vim.lsp.enable('tsserver')
 
 ## Acknowledgements
 
-- [gstack](https://github.com/garrytan/gstack.git) by [Garry Tan](https://github.com/garrytan) — extremely powerful Claude Code skills for browsing, QA, PR review, shipping, and engineering retrospectives. Available as a separate optional installer module.
 
 ---
 
